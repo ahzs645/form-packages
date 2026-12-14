@@ -152,4 +152,5 @@ export const useMutation = <T = any>(
   ];
 };
 
-export default { useQuery, useMutation };
+const api = { useQuery, useMutation };
+export default api;

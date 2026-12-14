@@ -380,26 +380,26 @@ const useSaveOnClose = (
     onDirtyChange?: (isDirty: boolean) => void;
   } = false
 ) => {
-  const normalized =
+  const { disabled, watchedValue, delayCount, onDirtyChange, onlyWhenChanged } =
     typeof options === 'boolean'
       ? { disabled: options }
       : (options || {});
-  const baselineRef = React.useRef(normalized.watchedValue);
-  const renderCountRef = React.useRef(normalized.delayCount ?? 3);
+  const baselineRef = React.useRef(watchedValue);
+  const renderCountRef = React.useRef(delayCount ?? 3);
   const dirtyRef = React.useRef(false);
 
   React.useEffect(() => {
-    baselineRef.current = normalized.watchedValue;
-    renderCountRef.current = normalized.delayCount ?? 3;
+    baselineRef.current = watchedValue;
+    renderCountRef.current = delayCount ?? 3;
     dirtyRef.current = false;
-    normalized.onDirtyChange?.(false);
-  }, [normalized.watchedValue, normalized.delayCount, normalized.onDirtyChange]);
+    onDirtyChange?.(false);
+  }, [watchedValue, delayCount, onDirtyChange]);
 
   React.useEffect(() => {
-    if (normalized.disabled) return;
+    if (disabled) return;
 
     const handleBeforeUnload = () => {
-      const shouldSave = !(normalized.onlyWhenChanged ?? true) || dirtyRef.current;
+      const shouldSave = !(onlyWhenChanged ?? true) || dirtyRef.current;
       if (!shouldSave) return;
       console.log('[useSaveOnClose] Would save draft on close');
     };
@@ -408,12 +408,12 @@ const useSaveOnClose = (
     return () => {
       window.removeEventListener('beforeunload', handleBeforeUnload);
     };
-  }, [getSaveData, normalized.disabled, normalized.onlyWhenChanged]);
+  }, [getSaveData, disabled, onlyWhenChanged]);
 
   React.useEffect(() => {
-    if (normalized.disabled) {
+    if (disabled) {
       dirtyRef.current = false;
-      normalized.onDirtyChange?.(false);
+      onDirtyChange?.(false);
       return;
     }
 
@@ -422,21 +422,21 @@ const useSaveOnClose = (
       return;
     }
 
-    const isDirty = normalized.watchedValue !== baselineRef.current;
+    const isDirty = watchedValue !== baselineRef.current;
     if (dirtyRef.current !== isDirty) {
       dirtyRef.current = isDirty;
-      normalized.onDirtyChange?.(isDirty);
+      onDirtyChange?.(isDirty);
     }
-  }, [normalized.watchedValue, normalized.disabled, normalized.onDirtyChange]);
+  }, [watchedValue, disabled, onDirtyChange]);
 
   return {
     hasChanged: dirtyRef.current,
     markSaved: () => {
-      baselineRef.current = normalized.watchedValue;
-      renderCountRef.current = normalized.delayCount ?? 3;
+      baselineRef.current = watchedValue;
+      renderCountRef.current = delayCount ?? 3;
       if (dirtyRef.current) {
         dirtyRef.current = false;
-        normalized.onDirtyChange?.(false);
+        onDirtyChange?.(false);
       }
     },
   };

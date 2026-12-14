@@ -17,9 +17,9 @@
  */
 
 import React, { useState } from 'react';
-import { IDropdownOption, Checkbox, PrimaryButton, Label } from '@fluentui/react';
+import { Checkbox, PrimaryButton, Label } from '@fluentui/react';
 import { LayoutItem, ArchAll, AuditStamp } from '../components/Layout';
-import { useCodeList, PatientData, SectionContextValue } from '../context/MoisContext';
+import { PatientData, SectionContextValue } from '../context/MoisContext';
 import { useArchetypeBinding, codeOf, toCodedValue, ArchetypeBinding } from './archetype-binding';
 import { DateSelect } from '../controls/DateSelect';
 import { MoisTextField } from '../components/MoisTextField';
@@ -452,13 +452,6 @@ const expandedTelecom: React.FC<FieldProps> = ({ index, section, ...rest }) => {
 
 const facilityCode: React.FC<FieldProps> = ({ index, section, ...rest }) => {
   const { data, setField } = usePatientBinding(section);
-  const options = useCodeList('MOIS-FACILITYCODE');
-
-  const dropdownOptions: IDropdownOption[] = options.map(opt => ({
-    key: opt.code,
-    text: opt.display,
-  }));
-
   const effectiveSize = (rest.size as string | undefined) ?? 'small';
 
   return (
@@ -495,13 +488,6 @@ const first: React.FC<FieldProps> = ({ index, section, ...rest }) => {
 
 const firstNationStatus: React.FC<FieldProps> = ({ index, section, ...rest }) => {
   const { data, setField } = usePatientBinding(section);
-  const options = useCodeList('MOIS-FIRSTNATIONSTATUS');
-
-  const dropdownOptions: IDropdownOption[] = options.map(opt => ({
-    key: opt.code,
-    text: opt.display,
-  }));
-
   const effectiveSize = (rest.size as string | undefined) ?? 'small';
 
   return (
@@ -553,13 +539,6 @@ const generalPractitioner: React.FC<FieldProps> = ({ index, section, ...rest }) 
 
 const genotypicGender: React.FC<FieldProps> = ({ index, section, ...rest }) => {
   const { data, setField } = usePatientBinding(section);
-  const options = useCodeList('MOIS-GENOTYPICGENDER');
-
-  const dropdownOptions: IDropdownOption[] = options.map(opt => ({
-    key: opt.code,
-    text: opt.display,
-  }));
-
   const effectiveSize = (rest.size as string | undefined) ?? 'small';
 
   return (
@@ -687,13 +666,6 @@ const insuranceButton: React.FC<FieldProps> = ({ index, section, ...rest }) => {
 
 const insuranceBy: React.FC<FieldProps> = ({ index, section, ...rest }) => {
   const { data, setField } = usePatientBinding(section);
-  const options = useCodeList('MOIS-INSURANCEBY');
-
-  const dropdownOptions: IDropdownOption[] = options.map(opt => ({
-    key: opt.code,
-    text: opt.display,
-  }));
-
   const effectiveSize = (rest.size as string | undefined) ?? 'small';
 
   return (
@@ -809,13 +781,6 @@ const family: React.FC<FieldProps> = ({ index, section, ...rest }) => {
 
 const locationCode: React.FC<FieldProps> = ({ index, section, ...rest }) => {
   const { data, setField } = usePatientBinding(section);
-  const options = useCodeList('MOIS-LOCATIONCODE');
-
-  const dropdownOptions: IDropdownOption[] = options.map(opt => ({
-    key: opt.code,
-    text: opt.display,
-  }));
-
   const effectiveSize = (rest.size as string | undefined) ?? 'small';
 
   return (
@@ -834,13 +799,6 @@ const locationCode: React.FC<FieldProps> = ({ index, section, ...rest }) => {
 
 const maritalStatus: React.FC<FieldProps> = ({ index, section, ...rest }) => {
   const { data, setField } = usePatientBinding(section);
-  const options = useCodeList('MOIS-MARITALSTATUS');
-
-  const dropdownOptions: IDropdownOption[] = options.map(opt => ({
-    key: opt.code,
-    text: opt.display,
-  }));
-
   const effectiveSize = (rest.size as string | undefined) ?? 'small';
 
   return (

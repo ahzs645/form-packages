@@ -116,12 +116,13 @@ export const useFormLock = (lockPolicy?: any) => {
   }, [lockPolicy]);
 
   React.useEffect(() => {
-    if (!lockPolicy) return undefined;
+    const registered = lockPolicyRef.current;
+    if (!registered) return undefined;
 
-    registerMoisFormLock(lockPolicy, 'useFormLock');
+    registerMoisFormLock(registered, 'useFormLock');
 
     return () => {
-      releaseMoisFormLock(lockPolicyRef.current?.scope ?? lockPolicy.scope, 'useFormLock');
+      releaseMoisFormLock(lockPolicyRef.current?.scope ?? registered.scope, 'useFormLock');
     };
   }, [lockName]);
 

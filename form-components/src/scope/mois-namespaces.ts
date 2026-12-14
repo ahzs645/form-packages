@@ -25,7 +25,6 @@ import {
   useSection,
   useTheme,
   useActivityOptions,
-  useOptionLists,
 } from '../context/MoisContext';
 
 // Import controls directly from source files to avoid circular dependency
@@ -62,13 +61,6 @@ import { SignButton } from '../components/SignButton';
 import { Page } from '../components/Page';
 import { PageSelect } from '../components/PageSelect';
 import { LinkToMois } from '../components/LinkToMois';
-import { DebugView } from '../components/DebugView';
-import { FormCreationHistory } from '../components/FormCreationHistory';
-import { FormVersion } from '../components/FormVersion';
-import { BenefitPlans } from '../components/BenefitPlans';
-import { Contact } from '../components/Contact';
-import { DeterminantsOfHealth } from '../components/DeterminantsOfHealth';
-import { EncounterNotes } from '../components/EncounterNotes';
 
 // Components from src/components - import directly to avoid circular dependency
 // (components/index.ts exports NHFormsComponentsPage which imports nhforms-components

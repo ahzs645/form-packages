@@ -3722,11 +3722,10 @@ const AttestationSignOff = ({
     var nextFieldData;
     try {
       nextFieldData = JSON.parse(JSON.stringify(fieldData));
-    } catch (e) {
+    } catch {
       nextFieldData = Object.assign({}, fieldData);
     }
     var store = normalizeStore(nextFieldData.__authorship);
-    var actor = actorFrom(sd, state);
     var nowIso = resolveNow(sd).toISOString();
     var changed = false;
     Object.keys(store.claims).forEach(function (k) {
@@ -15378,11 +15377,10 @@ DrawerDiagramField.runtime = DrawerRuntime;`,
     var nextFieldData;
     try {
       nextFieldData = JSON.parse(JSON.stringify(fieldData));
-    } catch (e) {
+    } catch {
       nextFieldData = Object.assign({}, fieldData);
     }
     var store = normalizeStore(nextFieldData.__authorship);
-    var actor = actorFrom(sd, state);
     var nowIso = resolveNow(sd).toISOString();
     var changed = false;
     Object.keys(store.claims).forEach(function (k) {
@@ -42362,11 +42360,10 @@ hoursPerWeek
     var nextFieldData;
     try {
       nextFieldData = JSON.parse(JSON.stringify(fieldData));
-    } catch (e) {
+    } catch {
       nextFieldData = Object.assign({}, fieldData);
     }
     var store = normalizeStore(nextFieldData.__authorship);
-    var actor = actorFrom(sd, state);
     var nowIso = resolveNow(sd).toISOString();
     var changed = false;
     Object.keys(store.claims).forEach(function (k) {
@@ -49198,11 +49195,10 @@ const RelationshipStatus = ({
     var nextFieldData;
     try {
       nextFieldData = JSON.parse(JSON.stringify(fieldData));
-    } catch (e) {
+    } catch {
       nextFieldData = Object.assign({}, fieldData);
     }
     var store = normalizeStore(nextFieldData.__authorship);
-    var actor = actorFrom(sd, state);
     var nowIso = resolveNow(sd).toISOString();
     var changed = false;
     Object.keys(store.claims).forEach(function (k) {
@@ -51387,11 +51383,10 @@ const RichMarkdownBlock = ({
     var nextFieldData;
     try {
       nextFieldData = JSON.parse(JSON.stringify(fieldData));
-    } catch (e) {
+    } catch {
       nextFieldData = Object.assign({}, fieldData);
     }
     var store = normalizeStore(nextFieldData.__authorship);
-    var actor = actorFrom(sd, state);
     var nowIso = resolveNow(sd).toISOString();
     var changed = false;
     Object.keys(store.claims).forEach(function (k) {
@@ -58991,11 +58986,10 @@ const SubformScoring = props => {
     var nextFieldData;
     try {
       nextFieldData = JSON.parse(JSON.stringify(fieldData));
-    } catch (e) {
+    } catch {
       nextFieldData = Object.assign({}, fieldData);
     }
     var store = normalizeStore(nextFieldData.__authorship);
-    var actor = actorFrom(sd, state);
     var nowIso = resolveNow(sd).toISOString();
     var changed = false;
     Object.keys(store.claims).forEach(function (k) {

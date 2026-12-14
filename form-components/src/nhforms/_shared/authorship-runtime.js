@@ -272,11 +272,10 @@
     var nextFieldData;
     try {
       nextFieldData = JSON.parse(JSON.stringify(fieldData));
-    } catch (e) {
+    } catch {
       nextFieldData = Object.assign({}, fieldData);
     }
     var store = normalizeStore(nextFieldData.__authorship);
-    var actor = actorFrom(sd, state);
     var nowIso = resolveNow(sd).toISOString();
     var changed = false;
 

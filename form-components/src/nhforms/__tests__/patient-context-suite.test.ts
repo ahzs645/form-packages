@@ -14,7 +14,7 @@ const compiled = Babel.transform(fs.readFileSync('packages/form-components/src/n
 const suite = new Function(`${compiled}; return runPatientContextVariantSuite;`)();
 const clone = (v: any) => JSON.parse(JSON.stringify(v));
 function setup(options: any = {}) {
-  let tasks: any[] = [{ taskId: 100, patientId: 42, encounterId: 5, description: 'PREEXISTING', note: 'keep', isComplete: {code:'N',display:'No',system:'MOIS-YESNO'} }];
+  const tasks: any[] = [{ taskId: 100, patientId: 42, encounterId: 5, description: 'PREEXISTING', note: 'keep', isComplete: {code:'N',display:'No',system:'MOIS-YESNO'} }];
   let n = 200, stopped = false, unknown = false;
   let latest: any;
   const writes: any[] = [];
@@ -144,14 +144,13 @@ describe('comprehensive MOIS suite', () => {
 // This transport deliberately models a successful echo + separate persisted reads;
 // production database behavior is established only by a returned live report.
 describe('all profile contracts', () => {
-  const named = (t: any): any => t.ofType ? named(t.ofType) : t;
   const typeMap = new Map<string, any>(schemaData.types.map((t: any) => [t.name, t]));
   const profileCases: [string, any][] = plan.profiles.map((p: any) => [p.key, p]);
   it.each(profileCases)('%s uses schema-valid reads and variables', async (_key: string, profile: any) => {
     const failures: string[] = [], operations: string[] = [];
     const coding = {code:'TEST',display:'Test',system:'TEST'};
     const blank = (type: string) => Object.fromEntries((typeMap.get(type)?.fields || []).map((f: any) => [f.name, null]));
-    let rows: any[] = profile.existingFallback ? [{...blank(profile.type), [profile.id]: profile.id === 'patientId' ? 42 : 901, ...(profile.id !== 'patientId' ? {patientId:42} : {}), ...(profile.type === 'Patient' ? {patientId:42} : {})}] : [];
+    const rows: any[] = profile.existingFallback ? [{...blank(profile.type), [profile.id]: profile.id === 'patientId' ? 42 : 901, ...(profile.id !== 'patientId' ? {patientId:42} : {}), ...(profile.type === 'Patient' ? {patientId:42} : {})}] : [];
     let nextId = 902;
     const ctx: any = { userProfileId:7, encounterId:5, providerId:6, userName:'TEST USER', service:coding, serviceMrp:{code:'7',system:'MOIS.USER'},serviceMrpId:7,eventService:coding,healthIssue:coding,appointmentStatus:coding };
     const request = async (operation: string, text: string, vars: any, mutation = false) => {

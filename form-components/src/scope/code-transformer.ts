@@ -20,14 +20,14 @@ const globallyWarnedMissingSymbols = new Set<string>();
  * @returns A React functional component
  */
 export const createComponentFromCode = (code: string, Babel: any): React.FC => {
-  let cleanCode = code
+  const cleanCode = code
     .replace(/\r\n/g, '\n')
     .replace(/\r/g, '\n')
     .trim();
 
   // Skip empty code
   if (!cleanCode) {
-    return () => React.createElement('div', { style: { color: '#797775', fontStyle: 'italic' } }, 'No code to display');
+    return function NoFormCode() { return React.createElement('div', { style: { color: '#797775', fontStyle: 'italic' } }, 'No code to display'); };
   }
 
   // Check if this is a full MOIS form that defines FormComponent
@@ -117,13 +117,13 @@ const createFormComponent = (cleanCode: string, Babel: any): React.FC => {
     setInitialData(InitialData || {});
 
     if (!FormComponent) {
-      return () => React.createElement('div', { className: 'error-message' },
-        'FormComponent not found in the form code');
+      return function MissingFormComponent() { return React.createElement('div', { className: 'error-message' },
+        'FormComponent not found in the form code'); };
     }
 
     return FormComponent;
   } catch (e: any) {
-    return () => React.createElement('div', { className: 'error-message' }, e.message);
+    return function FormCodeError() { return React.createElement('div', { className: 'error-message' }, e.message); };
   }
 };
 
@@ -147,7 +147,7 @@ const createSimpleComponent = (cleanCode: string, Babel: any): React.FC => {
                         cleanCode.includes('return ');
 
   if (!looksLikeCode) {
-    return () => React.createElement('div', { style: { fontStyle: 'italic', color: '#605e5c', padding: '8px' } }, cleanCode);
+    return function FormCodeFallback() { return React.createElement('div', { style: { fontStyle: 'italic', color: '#605e5c', padding: '8px' } }, cleanCode); };
   }
 
   // Check for statements and hooks

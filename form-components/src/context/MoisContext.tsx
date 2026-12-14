@@ -1388,14 +1388,8 @@ export function useOptionLists() {
 }
 
 export function useEffectOnce(effect: () => void | (() => void)) {
-  const hasRun = React.useRef(false);
-
-  React.useEffect(() => {
-    if (!hasRun.current) {
-      hasRun.current = true;
-      return effect();
-    }
-  }, []);
+  const initialEffect = React.useRef(effect);
+  React.useEffect(() => initialEffect.current(), []);
 }
 
 export function useTheme() {

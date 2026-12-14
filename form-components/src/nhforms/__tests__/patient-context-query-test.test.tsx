@@ -413,7 +413,7 @@ describe('live write laboratory', () => {
     const event = { serviceEventId: 901, serviceEpisodeId: 810, objectType: 'tdt_encounter', objectTypeExt: null, objectId: 512, service: { code: 'ACT30', system: 'NH.SERVICE' }, phase: { code: 'FOLLOWUP', system: 'MOIS-SERVICEEVENTPHASE' }, healthIssues: outcome === 'firstChild' ? [] : [existing] };
     const submitted = { ...event, healthIssues: outcome === 'firstChild' ? [added] : outcome === 'ambiguous' ? [existing, added, added] : [existing, added] };
     const actualNew = { ...added, serviceEventHealthIssueId: outcome === 'reusedId' ? 99 : outcome === 'zeroId' ? 0 : outcome === 'duplicateId' ? 71 : 72, serviceEventId: outcome === 'wrongParent' ? 999 : 901 };
-    let actualChildren = outcome === 'firstChild' || outcome === 'missingExisting' ? [actualNew] : [{ ...existing, ...(outcome === 'changedExisting' ? { certainty: { code: 'Impression', display: 'IMPRESSION', system: 'MOIS-CONDITIONCERTAINTY' } } : {}) }, actualNew];
+    const actualChildren = outcome === 'firstChild' || outcome === 'missingExisting' ? [actualNew] : [{ ...existing, ...(outcome === 'changedExisting' ? { certainty: { code: 'Impression', display: 'IMPRESSION', system: 'MOIS-CONDITIONCERTAINTY' } } : {}) }, actualNew];
     if (outcome === 'reordered') actualChildren.reverse();
     if (outcome === 'ambiguous') actualChildren.push({ ...actualNew, serviceEventHealthIssueId: 73 });
     const base = testHost((name) => ({ [name]: [{ ...submitted, healthIssues: [existing, { ...added, serviceEventHealthIssueId: 72 }] }] }));

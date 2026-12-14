@@ -13,7 +13,7 @@ import { describe, expect, it } from "vitest";
 const NHFORMS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const source = fs.readFileSync(path.join(NHFORMS_DIR, "ObservationValueDisplay", "index.jsx"), "utf8");
 
-const primitive = (tag: string) => ({
+const primitive = (tag: string) => function Primitive({
   children,
   horizontal: _horizontal,
   verticalAlign: _verticalAlign,
@@ -21,7 +21,7 @@ const primitive = (tag: string) => ({
   styles: _styles,
   variant: _variant,
   ...props
-}: Record<string, any>) => React.createElement(tag, props, children);
+}: Record<string, any>) { return React.createElement(tag, props, children); };
 
 function loadObservationValueDisplay(sourceData: Record<string, unknown>): React.ComponentType<any> {
   const compiled = Babel.transform(source, { presets: ["react"], filename: "index.jsx" }).code ?? "";

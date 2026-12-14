@@ -265,7 +265,7 @@ const BaseFormStateProvider = ({
   initialFormData,
   registerGlobally,
 }: {
-  children: React.ReactNode;
+  children?: React.ReactNode;
   initialFormData?: Partial<FormDataState>;
   registerGlobally: boolean;
 }) => {
@@ -366,9 +366,9 @@ export const FormStateProvider = ({ children }: { children: React.ReactNode }) =
   BaseFormStateProvider,
   {
     registerGlobally: true,
-    children,
     initialFormData: DEFAULT_FORM_STATE,
-  }
+  },
+  children
 );
 
 export const LocalFormStateProvider = ({
@@ -379,7 +379,8 @@ export const LocalFormStateProvider = ({
   initialFormData?: Partial<FormDataState>;
 }) => React.createElement(
   BaseFormStateProvider,
-  { registerGlobally: false, initialFormData, children }
+  { registerGlobally: false, initialFormData },
+  children
 );
 
 const noopSubscribe = () => () => {};

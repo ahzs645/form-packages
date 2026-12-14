@@ -208,6 +208,9 @@ export {
   UserProfile,
 } from './components';
 
+// Keep preview navigation on the same module instance as Page and PageSelect.
+export { resetPageSelection, setGlobalSelectedPage } from './components/PageSelect';
+
 // ============================================================================
 // Archetypes
 // ============================================================================

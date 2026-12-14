@@ -173,7 +173,7 @@ export const createComponentFromCode = (code: string, options: TransformOptions)
 
   // Skip empty code
   if (!cleanCode) {
-    return () => React.createElement('div', { style: { color: '#797775', fontStyle: 'italic' } }, 'No code to display');
+    return function NoFormCode() { return React.createElement('div', { style: { color: '#797775', fontStyle: 'italic' } }, 'No code to display'); };
   }
 
   // Check if this is a full form that defines FormComponent
@@ -210,7 +210,7 @@ const createFormComponent = (
 ): React.FC => {
   const fail = (error: FormCompileError): React.FC => {
     onCompileError?.(error);
-    return () => React.createElement('div', { className: 'error-message' }, error.message);
+    return function FormCodeError() { return React.createElement('div', { className: 'error-message' }, error.message); };
   };
 
   let transformed: string;
@@ -412,8 +412,8 @@ const createFormComponent = (
     }
 
     if (!FormComponent) {
-      return () => React.createElement('div', { className: 'error-message' },
-        'FormComponent not found in the form code');
+      return function MissingFormComponent() { return React.createElement('div', { className: 'error-message' },
+        'FormComponent not found in the form code'); };
     }
 
     return FormComponent;
@@ -446,7 +446,7 @@ const createSimpleComponent = (
                         cleanCode.includes('return ');
 
   if (!looksLikeCode) {
-    return () => React.createElement('div', { style: { fontStyle: 'italic', color: '#605e5c', padding: '8px' } }, cleanCode);
+    return function FormCodeFallback() { return React.createElement('div', { style: { fontStyle: 'italic', color: '#605e5c', padding: '8px' } }, cleanCode); };
   }
 
   // Check for statements and hooks

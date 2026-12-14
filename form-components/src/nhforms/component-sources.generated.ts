@@ -3054,11 +3054,10 @@ const AttestationSignOff = ({
     var nextFieldData;
     try {
       nextFieldData = JSON.parse(JSON.stringify(fieldData));
-    } catch (e) {
+    } catch {
       nextFieldData = Object.assign({}, fieldData);
     }
     var store = normalizeStore(nextFieldData.__authorship);
-    var actor = actorFrom(sd, state);
     var nowIso = resolveNow(sd).toISOString();
     var changed = false;
 
@@ -13334,11 +13333,10 @@ DrawerDiagramField.runtime = DrawerRuntime
     var nextFieldData;
     try {
       nextFieldData = JSON.parse(JSON.stringify(fieldData));
-    } catch (e) {
+    } catch {
       nextFieldData = Object.assign({}, fieldData);
     }
     var store = normalizeStore(nextFieldData.__authorship);
-    var actor = actorFrom(sd, state);
     var nowIso = resolveNow(sd).toISOString();
     var changed = false;
 
@@ -36867,11 +36865,10 @@ hoursPerWeek
     var nextFieldData;
     try {
       nextFieldData = JSON.parse(JSON.stringify(fieldData));
-    } catch (e) {
+    } catch {
       nextFieldData = Object.assign({}, fieldData);
     }
     var store = normalizeStore(nextFieldData.__authorship);
-    var actor = actorFrom(sd, state);
     var nowIso = resolveNow(sd).toISOString();
     var changed = false;
 
@@ -44440,11 +44437,10 @@ const RelationshipStatus = ({
     var nextFieldData;
     try {
       nextFieldData = JSON.parse(JSON.stringify(fieldData));
-    } catch (e) {
+    } catch {
       nextFieldData = Object.assign({}, fieldData);
     }
     var store = normalizeStore(nextFieldData.__authorship);
-    var actor = actorFrom(sd, state);
     var nowIso = resolveNow(sd).toISOString();
     var changed = false;
 
@@ -46539,11 +46535,10 @@ const RichMarkdownBlock = ({
     var nextFieldData;
     try {
       nextFieldData = JSON.parse(JSON.stringify(fieldData));
-    } catch (e) {
+    } catch {
       nextFieldData = Object.assign({}, fieldData);
     }
     var store = normalizeStore(nextFieldData.__authorship);
-    var actor = actorFrom(sd, state);
     var nowIso = resolveNow(sd).toISOString();
     var changed = false;
 
@@ -53561,11 +53556,10 @@ const SubformScoring = (props) => {
     var nextFieldData;
     try {
       nextFieldData = JSON.parse(JSON.stringify(fieldData));
-    } catch (e) {
+    } catch {
       nextFieldData = Object.assign({}, fieldData);
     }
     var store = normalizeStore(nextFieldData.__authorship);
-    var actor = actorFrom(sd, state);
     var nowIso = resolveNow(sd).toISOString();
     var changed = false;
 

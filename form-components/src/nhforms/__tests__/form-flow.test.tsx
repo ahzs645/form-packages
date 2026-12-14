@@ -39,10 +39,11 @@ const SourceContext = React.createContext<SourceData>({ webform: { isDraft: "Y" 
 const FluentStub = new Proxy({} as Record<string, unknown>, {
   get: (_target, key: string) => {
     if (key === "MessageBarType") return { success: "success" };
-    if (key === "DefaultButton") return ({ text, onClick }: { text: string; onClick?: () => void }) => React.createElement("button", { type: "button", onClick }, text);
+    if (key === "DefaultButton") return function MockButton({ text, onClick }: { text: string; onClick?: () => void }) { return React.createElement("button", { type: "button", onClick }, text); };
     if (key === "Link") {
-      return ({ children, onClick, disabled, ...rest }: any) =>
-        React.createElement("a", { "data-fluent": "Link", onClick: disabled ? undefined : onClick, "aria-label": rest["aria-label"], "aria-current": rest["aria-current"], "aria-disabled": disabled || undefined }, children);
+      return function MockLink({ children, onClick, disabled, ...rest }: any) {
+        return React.createElement("a", { "data-fluent": "Link", onClick: disabled ? undefined : onClick, "aria-label": rest["aria-label"], "aria-current": rest["aria-current"], "aria-disabled": disabled || undefined }, children);
+      };
     }
     return ({ children }: { children?: React.ReactNode }) => React.createElement("span", { "data-fluent": key }, children);
   },
