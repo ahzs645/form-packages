@@ -3534,6 +3534,8 @@ export interface MoisSemanticVersion {
 import type { BuilderFormLifecycle } from "./lifecycle";
 
 export interface BuilderMoisIdentityMetadata {
+  /** The form name MOIS lists, when it differs from the heading on the form. */
+  title?: string;
   author?: string;
   owner?: string;
   publisher?: string;

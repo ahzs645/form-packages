@@ -68,6 +68,7 @@ export const BuilderDocumentSchema = z.looseObject({
   oscarExport: OscarExportSettingsSchema.nullable().optional(),
   epicExport: EpicExportSettingsSchema.nullable().optional(),
   identityMetadata: z.object({
+    title: z.string().optional(),
     author: z.string().optional(),
     owner: z.string().optional(),
     publisher: z.string().optional(),
