@@ -9,6 +9,7 @@
 import React from 'react';
 import { Stack, Text, TooltipHost, DirectionalHint } from '@fluentui/react';
 import { useActiveData } from '../context/MoisContext';
+import { moisLocalDate } from '../scope/mois-date-string';
 
 /** Section info for override settings */
 export interface SectionInfo {
@@ -55,7 +56,7 @@ export interface PatientInfo {
 // Format date as YYYY.MM.DD
 const formatDate = (dateStr?: string): string => {
   if (!dateStr) return '';
-  const date = new Date(dateStr);
+  const date = moisLocalDate(dateStr);
   if (isNaN(date.getTime())) return '';
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -66,7 +67,7 @@ const formatDate = (dateStr?: string): string => {
 // Calculate age from birth date
 const calculateAge = (dateStr?: string): string => {
   if (!dateStr) return '';
-  const birthDate = new Date(dateStr);
+  const birthDate = moisLocalDate(dateStr);
   if (isNaN(birthDate.getTime())) return '';
   const today = new Date();
   let age = today.getFullYear() - birthDate.getFullYear();

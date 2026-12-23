@@ -76,7 +76,7 @@ import {
   recordMoisRuntimeAction,
 } from '../runtime/mois-contract';
 import { PreviewAjv } from '../runtime/preview-ajv';
-import { moisGetDateString } from './mois-date-string';
+import { moisGetDateString, moisLocalDate } from './mois-date-string';
 
 // Trigger toast notification via window event (connects to App.tsx toast system)
 const triggerToast = (message: string) => {
@@ -489,7 +489,7 @@ export const AihsFunctions = {
   // Age calculations
   getAge: (birthDate: any) => {
     if (!birthDate) return '';
-    const birth = new Date(birthDate);
+    const birth = moisLocalDate(birthDate);
     const today = new Date();
     let age = today.getFullYear() - birth.getFullYear();
     const monthDiff = today.getMonth() - birth.getMonth();

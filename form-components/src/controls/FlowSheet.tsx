@@ -8,6 +8,7 @@ import React, { useMemo } from 'react';
 import { Label, TextField, DatePicker } from '@fluentui/react';
 import { useSourceData, useActiveData, useSection, SectionContextValue } from '../context/MoisContext';
 import { getSectionActiveTarget, getSectionSourceTarget } from '../runtime/mois-contract';
+import { moisLocalDate } from '../scope/mois-date-string';
 
 export interface SectionInfo {
   readOnlyOptions?: {
@@ -43,7 +44,7 @@ export interface FlowSheetProps {
 const formatDate = (dateStr: string | null | undefined): string => {
   if (!dateStr) return '';
   try {
-    const date = new Date(dateStr);
+    const date = moisLocalDate(dateStr);
     if (isNaN(date.getTime())) return '';
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');

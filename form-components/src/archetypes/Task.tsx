@@ -22,6 +22,7 @@ import { useArchetypeBinding, codeOf, toCodedValue, ArchetypeBinding } from './a
 import { DateSelect } from '../controls/DateSelect';
 import { MoisTextField } from '../components/MoisTextField';
 import { MoisDropdown } from '../components/MoisDropdown';
+import { moisLocalDate } from '../scope/mois-date-string';
 
 // ============================================================================
 // Task Data Interface
@@ -95,7 +96,7 @@ const useTaskBinding = (
 const formatDate = (dateStr: string | null | undefined): string => {
   if (!dateStr) return '';
   try {
-    const date = new Date(dateStr);
+    const date = moisLocalDate(dateStr);
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');

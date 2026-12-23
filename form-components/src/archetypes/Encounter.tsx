@@ -35,6 +35,7 @@ import { DateTimeSelect } from '../controls/DateTimeSelect';
 import { MoisTextField } from '../components/MoisTextField';
 import { MoisDropdown } from '../components/MoisDropdown';
 import { ButtonBar as ButtonBarControl } from '../controls/ButtonBar';
+import { moisLocalDate } from '../scope/mois-date-string';
 
 // ============================================================================
 // Default Encounter Data
@@ -109,7 +110,7 @@ const useEncounterBinding = (
 const parseDateTime = (dateStr: string | null): { date: string; time: string } => {
   if (!dateStr) return { date: '', time: '' };
   try {
-    const dateObj = new Date(dateStr);
+    const dateObj = moisLocalDate(dateStr);
     const year = dateObj.getFullYear();
     const month = String(dateObj.getMonth() + 1).padStart(2, '0');
     const day = String(dateObj.getDate()).padStart(2, '0');

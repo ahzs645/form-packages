@@ -18,6 +18,7 @@ import { OptionChoice } from '../controls/OptionChoice';
 import { Markdown } from '../controls/Markdown';
 import { LayoutItem } from '../controls/LayoutItem';
 import { UserProfile, Coding } from '../components/UserProfile';
+import { moisLocalDate } from '../scope/mois-date-string';
 
 // Encounter note type
 export interface EncounterNoteType {
@@ -68,7 +69,7 @@ export interface EncounterNotesProps {
 const formatDate = (dateStr: string): string => {
   if (!dateStr) return '';
   try {
-    const date = new Date(dateStr);
+    const date = moisLocalDate(dateStr);
     return date.toLocaleDateString('en-CA').replace(/-/g, '.');
   } catch {
     return dateStr;

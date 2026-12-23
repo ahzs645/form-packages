@@ -295,7 +295,7 @@ import {
   commitPreparedAuthorshipPersist,
   releasePreparedAuthorshipClaim,
 } from '../authorship';
-import { moisGetDateString } from './mois-date-string';
+import { moisGetDateString, moisLocalDate } from './mois-date-string';
 
 /**
  * SaveOnClose Component
@@ -888,7 +888,7 @@ export const buildScope = (): Record<string, any> => ({
   getAge: (birthDate: any) => {
     if (!birthDate) return '';
     const today = new Date();
-    const birth = new Date(birthDate);
+    const birth = moisLocalDate(birthDate);
     let years = today.getFullYear() - birth.getFullYear();
     const monthDiff = today.getMonth() - birth.getMonth();
     if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
