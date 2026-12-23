@@ -72,6 +72,12 @@ const choiceGroupStyles = {
   },
 }
 
+// Without a legend row to line up with, options wrap instead of scrolling:
+// a cut-off scale hides its highest scores.
+const wrappingChoiceGroupStyles = {
+  flexContainer: { ...choiceGroupStyles.flexContainer, flexWrap: "wrap" },
+}
+
 const _getInlineMinWidth = (optionCount) => Math.max(360, optionCount * 64 + 170)
 
 const _renderOptionTooltipContent = (description) => (
@@ -145,11 +151,29 @@ const ScaleFieldTooltip = ({ options }) => {
   )
 }
 
-const ScaleFieldEndpointLabels = ({ options, textColor }) => {
+const ScaleFieldEndpointLabels = ({ options, textColor, underOptions = false }) => {
   if (!options || options.length === 0) return null
   const firstDescription = options[0]?.description
   const lastDescription = options.length > 1 ? options[options.length - 1]?.description : null
   if (!firstDescription && !lastDescription) return null
+
+  const endpoints = (
+    <div
+      style={{
+        display: "flex",
+        justifyContent: "space-between",
+        gap: 16,
+        padding: "0px 6px 2px 6px",
+        color: textColor,
+        fontSize: 11,
+        lineHeight: "15px",
+      }}
+    >
+      <span style={{ maxWidth: "45%", textAlign: "left" }}>{firstDescription}</span>
+      <span style={{ maxWidth: "45%", textAlign: "right" }}>{lastDescription}</span>
+    </div>
+  )
+  if (underOptions) return endpoints
 
   return (
     <Stack
@@ -162,22 +186,7 @@ const ScaleFieldEndpointLabels = ({ options, textColor }) => {
       <StackItem disableShrink styles={LABEL_COLUMN_STYLE}>
         <span aria-hidden="true">&nbsp;</span>
       </StackItem>
-      <StackItem grow>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            gap: 16,
-            padding: "0px 6px 2px 6px",
-            color: textColor,
-            fontSize: 11,
-            lineHeight: "15px",
-          }}
-        >
-          <span style={{ maxWidth: "45%", textAlign: "left" }}>{firstDescription}</span>
-          <span style={{ maxWidth: "45%", textAlign: "right" }}>{lastDescription}</span>
-        </div>
-      </StackItem>
+      <StackItem grow>{endpoints}</StackItem>
     </Stack>
   )
 }
@@ -318,8 +327,21 @@ const ScaleField = ({
   const hasDescriptions = scaleOptions.some(opt => opt.description)
   const shouldShowAllTooltip = showTooltip && hasDescriptions && normalizedTooltipMode === "all"
   const inlineMinWidth = _getInlineMinWidth(scaleOptions.length)
+  // A legend row or a composite parent needs fixed columns to line up with.
+  const wraps = !showLegend && !disableHorizontalScroll
+  const endpointLabels = showEndpointLabels ? (
+    <ScaleFieldEndpointLabels
+      options={scaleOptions}
+      textColor={theme.semanticColors.bodySubtext}
+      underOptions={wraps}
+    />
+  ) : null
   const fieldContent = (
-    <Stack horizontal verticalAlign="center" style={{ minWidth: inlineMinWidth }}>
+    <Stack
+      horizontal
+      verticalAlign="center"
+      style={wraps ? { flexWrap: "wrap" } : { minWidth: inlineMinWidth }}
+    >
       {hideLabel ? null : (
         <StackItem disableShrink styles={LABEL_COLUMN_STYLE}>
           <Label
@@ -330,7 +352,7 @@ const ScaleField = ({
           </Label>
         </StackItem>
       )}
-      <StackItem grow>
+      <StackItem grow styles={wraps ? { root: { flexBasis: scaleOptions.length * 50, minWidth: 0 } } : undefined}>
         <ChoiceGroup
           key={`scale-${fieldId}-${currentData.selectedKey ?? "empty"}`}
           options={choiceOptions}
@@ -338,8 +360,9 @@ const ScaleField = ({
           onChange={handleChange}
           disabled={readOnly}
           required={required}
-          styles={choiceGroupStyles}
+          styles={wraps ? wrappingChoiceGroupStyles : choiceGroupStyles}
         />
+        {wraps && endpointLabels}
       </StackItem>
     </Stack>
   )
@@ -359,12 +382,7 @@ const ScaleField = ({
             {fieldContent}
           </TooltipHost>
         ) : fieldContent}
-        {showEndpointLabels && (
-          <ScaleFieldEndpointLabels
-            options={scaleOptions}
-            textColor={theme.semanticColors.bodySubtext}
-          />
-        )}
+        {!wraps && endpointLabels}
       </div>
     </div>
   )

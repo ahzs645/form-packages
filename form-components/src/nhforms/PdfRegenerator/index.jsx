@@ -325,6 +325,7 @@ var DocumentFillRuntime = (() => {
     expandTableSourceMaps: () => expandTableSourceMaps,
     fitImageInBox: () => fitImageInBox,
     formatDateWithPattern: () => formatDateWithPattern,
+    hasOwnChoiceMark: () => hasOwnChoiceMark,
     planTableOverflow: () => planTableOverflow,
     signatureImageDataUrl: () => signatureImageDataUrl
   });
@@ -1350,6 +1351,28 @@ var DocumentFillRuntime = (() => {
       page.drawText(text, { x: (pageWidth - width) / 2, y: margin - footerSize, size: footerSize, font, color: muted });
     });
     return { pagesAdded: added.length, rowsPrinted, firstPageNumber };
+  }
+
+  // lib/document-fill/choice-mark.ts
+  var PAINTS = /(?:^|\s)(?:S|s|f|F|f\*|B|B\*|b|b\*|Tj|TJ|Do|sh|')(?=\s|$)/;
+  function streamText(value, pdfLib) {
+    try {
+      const bytes = value instanceof pdfLib.PDFRawStream ? pdfLib.decodePDFRawStream(value).decode() : value instanceof pdfLib.PDFContentStream ? value.getUnencodedContents() : null;
+      return bytes ? Array.from(bytes, (byte) => String.fromCharCode(byte)).join("") : null;
+    } catch {
+      return null;
+    }
+  }
+  function hasOwnChoiceMark(field, pdfLib) {
+    const widgets = field.acroField.getWidgets();
+    return widgets.length > 0 && widgets.every((widget) => {
+      const onValue = widget.getOnValue();
+      const states = widget.AP()?.lookup(pdfLib.PDFName.of("N"));
+      if (!onValue || !(states instanceof pdfLib.PDFDict)) return false;
+      const on = streamText(states.lookup(onValue), pdfLib);
+      if (!on || !PAINTS.test(on)) return false;
+      return on !== streamText(states.lookup(pdfLib.PDFName.of("Off")), pdfLib);
+    });
   }
 
   // lib/document-fill/signed-input.ts
@@ -3001,7 +3024,9 @@ const PdfRegenerator = ({
         : null
       pdfFields.forEach((field) => {
         if (!(field instanceof PDFLib.PDFSignature) && form.fieldIsDirty(field.ref)) {
-          _updateTextAppearancePreservingUnderline(field, font, PDFLib, markFont)
+          const keepsOwnMark = (field instanceof PDFLib.PDFCheckBox || field instanceof PDFLib.PDFRadioGroup)
+            && DocumentFillRuntime.hasOwnChoiceMark(field, PDFLib)
+          if (!keepsOwnMark) _updateTextAppearancePreservingUnderline(field, font, PDFLib, markFont)
           form.markFieldAsClean(field.ref)
         }
       })

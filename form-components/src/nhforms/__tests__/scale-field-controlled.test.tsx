@@ -73,4 +73,43 @@ describe("ScaleField controlled contract", () => {
 
     act(() => root.unmount());
   });
+
+  function renderScale(extra: Record<string, unknown>) {
+    const styled = ({ children, style }: { children?: React.ReactNode; style?: React.CSSProperties }) => React.createElement("div", { style }, children);
+    let choiceProps: Record<string, any> = {};
+    const Fluent = {
+      Stack: styled, Label: styled, Text: styled, StackItem: styled, TooltipHost: styled,
+      ChoiceGroup: (props: Record<string, any>) => { choiceProps = props; return null; },
+    };
+    const compiled = Babel.transform(source, { presets: ["react"], filename: "ScaleField.jsx" }).code ?? "";
+    // eslint-disable-next-line @typescript-eslint/no-implied-eval, no-new-func
+    const ScaleField = new Function("React", "Fluent", "useActiveData", "useTheme", `${compiled}; return ScaleField;`)(
+      React, Fluent, () => [{}, vi.fn()], () => ({ semanticColors: { bodyBackground: "white", bodySubtext: "gray" } }),
+    ) as React.ComponentType<any>;
+    const container = document.createElement("div");
+    const root = createRoot(container);
+    const options = Array.from({ length: 11 }, (_, value) => ({
+      value, label: String(value), ...(value === 0 ? { description: "No pain" } : value === 10 ? { description: "Worst possible pain" } : {}),
+    }));
+    act(() => root.render(React.createElement(ScaleField, { fieldId: "pain", label: "Pain", options, value: null, showEndpointLabels: true, ...extra })));
+    const result = { html: container.innerHTML, wrap: choiceProps.styles.flexContainer.flexWrap };
+    act(() => root.unmount());
+    return result;
+  }
+
+  it("wraps a long scale so its highest scores are never cut off", () => {
+    const { html, wrap } = renderScale({});
+    expect(wrap).toBe("wrap");
+    expect(html).not.toContain("min-width: 874px");
+    expect(html.match(/Worst possible pain/g)).toHaveLength(1);
+  });
+
+  it("keeps fixed columns when a legend or parent grid lines up with them", () => {
+    for (const extra of [{ showLegend: true }, { disableHorizontalScroll: true }]) {
+      const { html, wrap } = renderScale(extra);
+      expect(wrap).toBe("nowrap");
+      expect(html).toContain("min-width: 874px");
+      expect(html.match(/Worst possible pain/g)).toHaveLength(1);
+    }
+  });
 });
