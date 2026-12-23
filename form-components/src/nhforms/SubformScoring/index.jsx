@@ -373,7 +373,7 @@ const _moisLocalToday = () => {
 }
 
 // MOIS write actions supported at runtime, keyed by `${resource}.${mutation}`
-// to match lib/mois-write-action-registry.ts ids — every key here must be
+// to match lib/mois/write-action-registry.ts ids — every key here must be
 // runtimeStatus "supported" there, and vice versa. Every mutation document is
 // a verbatim engine-verified document: the operation name often differs from
 // the GraphQL field it invokes (changeTelecom -> changePatientContact), and

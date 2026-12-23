@@ -216,7 +216,7 @@ type LayoutAnswerSource = BuilderLayoutTableCell | BuilderLayoutTableCellField;
 export interface FormStructureContext {
   /** lib/tables/table-column-fields.ts `tableColumnToBuilderField`. */
   projectTableColumn?: (table: BuilderField, column: TableColumn) => BuilderField;
-  /** lib/layout-table-answer-fields.ts `layoutTableAnswerToBuilderField`. */
+  /** lib/layout-table/answer-fields.ts `layoutTableAnswerToBuilderField`. */
   projectLayoutAnswer?: (source: LayoutAnswerSource) => BuilderField;
   /** lib/subform-data-entry.ts `subformDataEntryFieldToBuilderField`. */
   projectSubformEntry?: (entry: SubformDataEntryFieldConfig) => BuilderField;

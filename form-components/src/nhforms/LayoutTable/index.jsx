@@ -485,7 +485,7 @@ const computeLayoutTableCellValue = (cell, data, fieldTypes) => {
 }
 
 // A cell as it offers its answers now: its option rules (lifted by
-// lib/layout-table-answer-fields.ts) read the form's answers and chart facts.
+// lib/layout-table/answer-fields.ts) read the form's answers and chart facts.
 const withAvailableCellOptions = (cell, data) => {
   const rules = cell?.optionRules
   if (!Array.isArray(rules) || rules.length === 0) return cell

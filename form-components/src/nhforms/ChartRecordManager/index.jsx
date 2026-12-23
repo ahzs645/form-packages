@@ -46,7 +46,7 @@ if (typeof ChartRecordCreateButton === "undefined") {
 // presence: the negative-id delete convention is vendor/engine-verified for
 // connections and preferences only — prescriptions and long-term medications
 // stay create/update until a delete is verified.
-// A lockstep test keeps this map aligned with lib/mois-write-action-registry.
+// A lockstep test keeps this map aligned with lib/mois/write-action-registry.
 const CHART_RECORD_MANAGER_TARGETS = {
   connections: {
     writeTarget: "connection.changeConnection",

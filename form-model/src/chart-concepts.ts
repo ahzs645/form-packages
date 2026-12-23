@@ -5,7 +5,7 @@
  *
  * The rules are MOIS Concept Mapping's (Administration ▸ Designer Section),
  * read from a site's Export Concepts file; the app's catalog is the TRAINING
- * export (lib/mois-concepts.ts). A concept is data about the chart, not about
+ * export (lib/mois/concepts.ts). A concept is data about the chart, not about
  * the form, so the form stores only the concept's name — as the chart fact
  * `chart:patient.concept.<NAME>` (chart-facts.ts) — and an export embeds the
  * rules of the concepts it uses, because no MOIS API returns them.

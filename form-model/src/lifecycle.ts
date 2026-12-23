@@ -494,7 +494,7 @@ function footerSigningMode(footer: LifecycleRecord): FormSigningMode {
   return "none";
 }
 
-/** `FORM_FLAGS` bit 1, the PowerForm's required hard stop (lib/cerner-export-settings.ts `powerFormFlag`). */
+/** `FORM_FLAGS` bit 1, the PowerForm's required hard stop (lib/cerner/export-settings.ts `powerFormFlag`). */
 function powerFormHardStop(flags: unknown): boolean {
   const value = Number(typeof flags === "string" || typeof flags === "number" ? flags || 0 : 0);
   return Number.isSafeInteger(value) && value >= 0 && value % 2 === 1;

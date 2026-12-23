@@ -142,7 +142,7 @@ function observationOf(node: FormulaNode | undefined): FormulaObservation | null
   const codings: FormulaObservationCoding[] = [];
   for (const key of ["loinc", "mois", "dta"] as const) {
     // One code, or a list of codes that are the same reading (MOIS's HGBA1C
-    // is 128, 10487, 10488 … — lib/mois-concepts.ts); a result under any counts.
+    // is 128, 10487, 10488 … — lib/mois/concepts.ts); a result under any counts.
     for (const code of literalTexts(mapEntry(node, key))) {
       if (!codings.some((coding) => coding.system === LATEST_OBSERVATION_SYSTEMS[key] && coding.code === code)) {
         codings.push({ system: LATEST_OBSERVATION_SYSTEMS[key], code });

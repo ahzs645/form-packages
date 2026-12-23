@@ -122,7 +122,7 @@ const ObservationKit = (() => {
   }
 
   // MOIS observation codes that are one reading (MOIS's HGBA1C concept: 128,
-  // 10487, 10488, … — lib/mois-concepts.ts), registered by the exported form
+  // 10487, 10488, … — lib/mois/concepts.ts), registered by the exported form
   // (setEquivalentCodes) as { code: [every code of its reading] }.
   let equivalentCodes = {}
   const setEquivalentCodes = (map) => {
