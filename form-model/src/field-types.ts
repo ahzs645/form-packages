@@ -799,7 +799,7 @@ export const FHIR_ITEM_CONTROL_TO_CHOICE_PRESENTATION: Readonly<Record<string, C
 };
 
 // ---------------------------------------------------------------------------
-// AlayaCare field types (lib/alayacare-export.ts AlayaCareFieldType)
+// AlayaCare field types (lib/alayacare/export.ts AlayaCareFieldType)
 // ---------------------------------------------------------------------------
 
 export const ALAYACARE_FIELD_TYPES = [
