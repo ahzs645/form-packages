@@ -29,6 +29,7 @@ import { EthnicityEditDialog } from '../dialogs/EthnicityEditDialog';
 import { TelecomEditDialog } from '../dialogs/TelecomEditDialog';
 import { NameBlock as NameBlockComponent } from '../components/NameBlock';
 import { Action } from '../controls/Action';
+import { moisLocalDate } from '../scope/mois-date-string';
 
 // ============================================================================
 // Default Patient Data
@@ -108,7 +109,7 @@ const usePatientBinding = (
 const formatDate = (dateStr: string | null | undefined): string => {
   if (!dateStr) return '';
   try {
-    const date = new Date(dateStr);
+    const date = moisLocalDate(dateStr);
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
@@ -121,7 +122,7 @@ const formatDate = (dateStr: string | null | undefined): string => {
 const calculateAge = (birthDate: string | null | undefined): string => {
   if (!birthDate) return '';
   try {
-    const birth = new Date(birthDate);
+    const birth = moisLocalDate(birthDate);
     const today = new Date();
     let age = today.getFullYear() - birth.getFullYear();
     const m = today.getMonth() - birth.getMonth();
