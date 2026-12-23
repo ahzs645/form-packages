@@ -1521,6 +1521,16 @@ export interface CernerPowerFormBuildRecord {
   source?: { fileName?: string; formName?: string; paragraphCount?: number; unparsed?: string[] };
 }
 
+/** How a connected layout group is arranged on its page; `group` is one made by hand. */
+export type CernerLayoutGroupKind = "grid" | "columns" | "stack" | "row" | "group";
+
+export interface CernerLayoutGroup {
+  id: string;
+  name: string;
+  kind: CernerLayoutGroupKind;
+  fieldIds: string[];
+}
+
 export interface BuilderCernerConfig {
   /** One authoring component, two independently bound native BP results. */
   bloodPressure?: { systolic: BuilderField; diastolic: BuilderField };
@@ -1633,6 +1643,35 @@ export interface BuilderCernerConfig {
   /** PowerForm designer coordinates, `x1,y1,x2,y2` in form pixels. */
   position?: { x1: number; y1: number; x2: number; y2: number } | null;
   /**
+   * Where Cerner drew this imported control, kept from the first time it is
+   * moved or resized here. Absent = still at its imported rectangle. The
+   * export lets the page grow for a control that carries it.
+   */
+  sourcePosition?: { x1: number; y1: number; x2: number; y2: number };
+  /**
+   * Only on the two native controls a composite is expanded to for export: the
+   * expansion chose `position`, not the author. Never on a stored field.
+   */
+  automaticPosition?: boolean;
+  /**
+   * On a caption Cerner drew as separate text: the control it belongs to, once
+   * the author connects them. It moves with that control; nothing is exported.
+   */
+  captionForFieldId?: string;
+  /**
+   * The author moved this imported control in the field list, so the export
+   * writes it after the control before it there. Absent = Cerner's own order.
+   */
+  orderEdited?: boolean;
+  /**
+   * On a section: fields of its page the author connected, so the layout canvas
+   * selects and moves them together. Nothing is exported and nothing is
+   * arranged by it (that is a subgroup's `design`). Groups nest or stand apart.
+   */
+  layoutGroups?: CernerLayoutGroup[];
+  /** On a section: "Connect fields" suggestions the author turned down. */
+  rejectedLayoutGroups?: Array<{ kind: CernerLayoutGroupKind | "caption"; fieldIds: string[] }>;
+  /**
    * An authored Image control (INPUT_TYPE 12) with no position yet: its size
    * in native coordinate units. The export places it below the controls before it.
    */
@@ -1728,6 +1767,10 @@ export interface BuilderCernerConfig {
     modules?: BuilderCernerInputModule[];
     /** The input's own MODULE: the extension control library that draws it (PFEXTCTRLS, PFPMCtrls). */
     module?: string;
+    /** The author separated this caption from its control, so it no longer moves with it. */
+    detached?: boolean;
+    /** Its imported `x1,y1,x2,y2`, kept from the first time it is moved here. */
+    sourcePosition?: string;
   }>;
   /**
    * Native help-note placement; omitted keeps imported coordinates unchanged.
