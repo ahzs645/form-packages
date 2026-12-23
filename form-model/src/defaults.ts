@@ -593,3 +593,27 @@ export function resolveDefaultAnswer(answer: BuilderDefaultAnswer | null | undef
   }
   return undefined;
 }
+
+/**
+ * The signed-in person's initials for a stamp. MOIS profiles can have none, and
+ * a blank stamp records nobody, so they then come from the person's name and the
+ * form says so. `source` is null when neither is known: do not stamp.
+ */
+export function staffInitials(userProfile: unknown): { initials: string; source: "profile" | "name" | null } {
+  const profile = userProfile && typeof userProfile === "object" ? (userProfile as Record<string, unknown>) : {};
+  const identity = profile.identity && typeof profile.identity === "object" ? (profile.identity as Record<string, unknown>) : {};
+  const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+  const own = text(identity.initials);
+  if (own) return { initials: own, source: "profile" };
+  // "DOE, JANE" is family name first; a title is not part of the name.
+  const [family, given] = text(identity.fullName).split(",").map((part) => part.trim());
+  const name = [text(identity.first), text(identity.family)].filter(Boolean).join(" ") || [given, family].filter(Boolean).join(" ");
+  const initials = name
+    .replace(/^(dr|mr|mrs|ms|mx|prof)\.?\s+/i, "")
+    .split(/[\s-]+/)
+    .map((part) => part.charAt(0))
+    .join("")
+    .slice(0, 4)
+    .toUpperCase();
+  return initials ? { initials, source: "name" } : { initials: "", source: null };
+}

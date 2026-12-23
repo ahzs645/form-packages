@@ -376,6 +376,17 @@ const DefaultsKit = (() => {
     }
     return void 0;
   }
+  function staffInitials(userProfile) {
+    const profile = userProfile && typeof userProfile === "object" ? userProfile : {};
+    const identity = profile.identity && typeof profile.identity === "object" ? profile.identity : {};
+    const text = (value) => typeof value === "string" ? value.trim() : "";
+    const own = text(identity.initials);
+    if (own) return { initials: own, source: "profile" };
+    const [family, given] = text(identity.fullName).split(",").map((part) => part.trim());
+    const name = [text(identity.first), text(identity.family)].filter(Boolean).join(" ") || [given, family].filter(Boolean).join(" ");
+    const initials = name.replace(/^(dr|mr|mrs|ms|mx|prof)\.?\s+/i, "").split(/[\s-]+/).map((part) => part.charAt(0)).join("").slice(0, 4).toUpperCase();
+    return initials ? { initials, source: "name" } : { initials: "", source: null };
+  }
 
   return {
     DEFAULT_ANSWER_KINDS,
@@ -388,6 +399,7 @@ const DefaultsKit = (() => {
     readDefaultAnswer,
     resolveDefaultAnswer,
     sameDefaultAnswer,
+    staffInitials,
     temporalKindOf,
     writeDefaultAnswer,
   }

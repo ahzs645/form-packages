@@ -305,8 +305,21 @@ const _normalizeStampCellValue = (value) => {
   return String(value)
 }
 
-const _resolveStampCellValue = (column = {}, context = {}) => {
+// The signed-in person's initials, taken from their name when the profile has none.
+const _staffInitials = (userProfile) =>
+  _defaultsKit()?.staffInitials?.(userProfile) || { initials: userProfile?.identity?.initials || "", source: "profile" }
+
+const _stampUsesInitials = (config = {}) => {
+  const sourcePath = String(config.sourcePath || "userProfile.identity.initials").trim()
+  return sourcePath === "userProfile.identity.initials" || (!sourcePath && config.value === "$userInitials")
+}
+
+const _resolveStampCellValue = (column = {}, baseContext = {}) => {
   const config = column.stampConfig || {}
+  const profile = baseContext.userProfile
+  const context = profile
+    ? { ...baseContext, userProfile: { ...profile, identity: { ...profile.identity, initials: _staffInitials(profile).initials } } }
+    : baseContext
   const sourcePath = String(config.sourcePath || "userProfile.identity.initials").trim()
   const raw = sourcePath
     ? _resolvePathValue(context, sourcePath)
@@ -2212,7 +2225,10 @@ EditableTable = ({
         const stampedValue = _stringifyValue(value)
         const hasStampedValue = stampedValue.length > 0
         const canResign = stampConfig.allowResign !== false
+        const staff = _staffInitials(sd?.userProfile)
+        const needsInitials = _stampUsesInitials(stampConfig) && staff.source !== "profile"
         const disabledStamp =
+          (needsInitials && !staff.source && !stampConfig.fallback) ||
           isLocked ||
           realRowReadOnly ||
           (localStampLocked && !thisStampLocksRow) ||
@@ -2247,6 +2263,13 @@ EditableTable = ({
             {stampConfig.showStatus !== false && hasStampedValue ? (
               <Text variant="small" styles={{ root: { color: isDarkMode ? "#c8c8c8" : "#605e5c" } }}>
                 {stampedValue}
+              </Text>
+            ) : null}
+            {needsInitials && !hasStampedValue && !isLocked && !realRowReadOnly ? (
+              <Text variant="small" styles={{ root: { color: isDarkMode ? "#f2c661" : "#8a6100" } }}>
+                {staff.source
+                  ? `Your MOIS profile has no initials. This will use ${staff.initials}, from your name.`
+                  : "Your MOIS profile has no initials or name. Ask for them to be added, then stamp this."}
               </Text>
             ) : null}
           </Stack>

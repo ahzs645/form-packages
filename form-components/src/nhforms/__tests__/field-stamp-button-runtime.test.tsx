@@ -20,6 +20,8 @@ afterAll(() => {
   process.env.TZ = ORIGINAL_TZ;
 });
 
+import { staffInitials } from "@webforms/form-model";
+
 type Data = Record<string, any>;
 const h = React.createElement;
 const NH = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -39,6 +41,7 @@ function loadFieldStampButton(userProfile: Data) {
       Text: (props: { children?: React.ReactNode }) => h("span", null, props.children),
     },
     useSourceData: () => ({ userProfile }),
+    DefaultsKit: { staffInitials },
     useActiveData: () => React.useContext(ActiveDataContext),
   };
   // eslint-disable-next-line @typescript-eslint/no-implied-eval, no-new-func
@@ -75,6 +78,34 @@ function pressStamp(targets: unknown[], userProfile: Data = { identity: { initia
   return latest.field.data as Data;
 }
 
+describe("FieldStampButton without profile initials", () => {
+  const targets = [{ fieldId: "answer_1", sourcePath: "userProfile.identity.initials" }, { fieldId: "answer_2", value: "{userInitials}" }];
+
+  it("uses the person's name and says so, instead of stamping nobody", () => {
+    const data = pressStamp(targets, { identity: { initials: "", fullName: "DR. JANE DOE" } });
+    expect(data).toMatchObject({ answer_1: "JD", answer_2: "JD", task_1_stamp: { signed: true } });
+  });
+
+  it("does not stamp when it cannot tell who is signing", () => {
+    const data = pressStamp(targets, { identity: { initials: " " } });
+    expect(data.task_1_stamp).toBeUndefined();
+    expect(container!.textContent).toContain("no initials or name");
+    expect(container!.querySelector("button")!.disabled).toBe(true);
+  });
+
+  it("leaves other stamps alone", () => {
+    const data = pressStamp([{ fieldId: "answer_1", value: "Done" }], {});
+    expect(data.answer_1).toBe("Done");
+    expect(container!.textContent).not.toContain("initials");
+  });
+
+  it.each([
+    [{ first: "Jane", family: "Doe-Smith" }, "JDS"],
+    [{ fullName: "DOE, JANE" }, "JD"],
+    [{ fullName: "Mx Alex Kim", initials: "AKK" }, "AKK"],
+  ])("reads %j as %s", (identity, expected) => expect(staffInitials({ identity }).initials).toBe(expected));
+});
+
 describe("FieldStampButton value templates", () => {
   it("stamps the local date and the signed-in user's initials into one answer", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -93,11 +124,11 @@ describe("FieldStampButton value templates", () => {
     expect(pressStamp([{ fieldId: "date", value: "$today" }]).date).toBe("2026-09-28");
   });
 
-  it("leaves no stray space when the user has no initials on file", () => {
+  it("leaves no stray space when a token has no value", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-09-28T18:00:00Z"));
 
-    const data = pressStamp([{ fieldId: "answer_16", value: "{today:yyyy-MM-dd} {userInitials}" }], { identity: {} });
+    const data = pressStamp([{ fieldId: "answer_16", value: "{today:yyyy-MM-dd} {userLoginName}" }], { identity: {} });
 
     expect(data.answer_16).toBe("2026-09-28");
   });

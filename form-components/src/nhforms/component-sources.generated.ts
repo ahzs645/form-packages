@@ -9537,6 +9537,17 @@ const DefaultsKit = (() => {
     }
     return void 0;
   }
+  function staffInitials(userProfile) {
+    const profile = userProfile && typeof userProfile === "object" ? userProfile : {};
+    const identity = profile.identity && typeof profile.identity === "object" ? profile.identity : {};
+    const text = (value) => typeof value === "string" ? value.trim() : "";
+    const own = text(identity.initials);
+    if (own) return { initials: own, source: "profile" };
+    const [family, given] = text(identity.fullName).split(",").map((part) => part.trim());
+    const name = [text(identity.first), text(identity.family)].filter(Boolean).join(" ") || [given, family].filter(Boolean).join(" ");
+    const initials = name.replace(/^(dr|mr|mrs|ms|mx|prof)\\.?\\s+/i, "").split(/[\\s-]+/).map((part) => part.charAt(0)).join("").slice(0, 4).toUpperCase();
+    return initials ? { initials, source: "name" } : { initials: "", source: null };
+  }
 
   return {
     DEFAULT_ANSWER_KINDS,
@@ -9549,6 +9560,7 @@ const DefaultsKit = (() => {
     readDefaultAnswer,
     resolveDefaultAnswer,
     sameDefaultAnswer,
+    staffInitials,
     temporalKindOf,
     writeDefaultAnswer,
   }
@@ -13714,8 +13726,21 @@ const _normalizeStampCellValue = (value) => {
   return String(value)
 }
 
-const _resolveStampCellValue = (column = {}, context = {}) => {
+// The signed-in person's initials, taken from their name when the profile has none.
+const _staffInitials = (userProfile) =>
+  _defaultsKit()?.staffInitials?.(userProfile) || { initials: userProfile?.identity?.initials || "", source: "profile" }
+
+const _stampUsesInitials = (config = {}) => {
+  const sourcePath = String(config.sourcePath || "userProfile.identity.initials").trim()
+  return sourcePath === "userProfile.identity.initials" || (!sourcePath && config.value === "$userInitials")
+}
+
+const _resolveStampCellValue = (column = {}, baseContext = {}) => {
   const config = column.stampConfig || {}
+  const profile = baseContext.userProfile
+  const context = profile
+    ? { ...baseContext, userProfile: { ...profile, identity: { ...profile.identity, initials: _staffInitials(profile).initials } } }
+    : baseContext
   const sourcePath = String(config.sourcePath || "userProfile.identity.initials").trim()
   const raw = sourcePath
     ? _resolvePathValue(context, sourcePath)
@@ -15621,7 +15646,10 @@ EditableTable = ({
         const stampedValue = _stringifyValue(value)
         const hasStampedValue = stampedValue.length > 0
         const canResign = stampConfig.allowResign !== false
+        const staff = _staffInitials(sd?.userProfile)
+        const needsInitials = _stampUsesInitials(stampConfig) && staff.source !== "profile"
         const disabledStamp =
+          (needsInitials && !staff.source && !stampConfig.fallback) ||
           isLocked ||
           realRowReadOnly ||
           (localStampLocked && !thisStampLocksRow) ||
@@ -15656,6 +15684,13 @@ EditableTable = ({
             {stampConfig.showStatus !== false && hasStampedValue ? (
               <Text variant="small" styles={{ root: { color: isDarkMode ? "#c8c8c8" : "#605e5c" } }}>
                 {stampedValue}
+              </Text>
+            ) : null}
+            {needsInitials && !hasStampedValue && !isLocked && !realRowReadOnly ? (
+              <Text variant="small" styles={{ root: { color: isDarkMode ? "#f2c661" : "#8a6100" } }}>
+                {staff.source
+                  ? \`Your MOIS profile has no initials. This will use \${staff.initials}, from your name.\`
+                  : "Your MOIS profile has no initials or name. Ask for them to be added, then stamp this."}
               </Text>
             ) : null}
           </Stack>
@@ -17587,6 +17622,16 @@ const resolveLiteralValue = (value, context) => {
   return value
 }
 
+const INITIALS_PATH = STAMP_USER_PATHS.userInitials
+const usesInitials = (target) =>
+  target.sourcePath === INITIALS_PATH || (!target.sourcePath && typeof target.value === "string" && target.value.includes("userInitials"))
+
+// Kits load in no guaranteed order, so read the bare identifier only when called.
+const readStaffInitials = (userProfile) =>
+  typeof DefaultsKit !== "undefined" && DefaultsKit?.staffInitials
+    ? DefaultsKit.staffInitials(userProfile)
+    : { initials: userProfile?.identity?.initials || "", source: "profile" }
+
 const normalizeStampValue = (value) => {
   if (value == null) return ""
   if (typeof value === "object") {
@@ -17617,12 +17662,21 @@ function FieldStampButton({
   const stampRecord = fieldData?.[effectiveStampFieldId]
   const isSigned = !!(stampRecord && typeof stampRecord === "object" && stampRecord.signed)
   const normalizedTargets = useMemo(() => normalizeStampTargets(targets), [targets])
-  const isDisabled = readOnly || disabled || (isSigned && !allowResign)
+  const staff = readStaffInitials(sd?.userProfile)
+  const needsInitials = normalizedTargets.some(usesInitials)
+  const initialsWarning = !needsInitials || readOnly || isSigned || staff.source === "profile"
+    ? ""
+    : staff.source === "name"
+      ? \`Your MOIS profile has no initials. This will use \${staff.initials}, from your name.\`
+      : "Your MOIS profile has no initials or name. Ask for them to be added, then stamp this."
+  const isDisabled = readOnly || disabled || (isSigned && !allowResign) || (needsInitials && !staff.source)
 
   const buildContext = (draftData) => ({
     sd,
     sourceData: sd,
-    userProfile: sd?.userProfile,
+    userProfile: sd?.userProfile
+      ? { ...sd.userProfile, identity: { ...sd.userProfile.identity, initials: staff.initials } }
+      : undefined,
     webform: sd?.webform,
     patient: sd?.patient,
     formParams: sd?.formParams,
@@ -17703,6 +17757,11 @@ function FieldStampButton({
         {showStatus && isSigned && statusText ? (
           <Text variant="small" styles={{ root: { color: "#605e5c" } }}>
             {statusText}
+          </Text>
+        ) : null}
+        {initialsWarning ? (
+          <Text variant="small" styles={{ root: { color: "#8a6100" } }}>
+            {initialsWarning}
           </Text>
         ) : null}
       </Stack>
@@ -42235,10 +42294,23 @@ const _nativeAppearanceFont = (field, font, PDFLib, markFont) => {
   return markFont
 }
 
+// Some writers escape the slash in /DA ("\\057Helv 9 Tf"). That is valid, but
+// pdf-lib matches the raw text, misses the declared size and fills the box with
+// oversized letters. Store the decoded text so the author's size is used.
+const _decodeDefaultAppearances = (field, PDFLib) => {
+  const name = PDFLib.PDFName.of("DA")
+  const targets = [field.acroField, ...field.acroField.getWidgets()]
+  targets.forEach(({ dict }) => {
+    const value = dict.get(name)
+    if (value instanceof PDFLib.PDFString && value.asString().includes("\\\\")) dict.set(name, PDFLib.PDFString.of(value.decodeText()))
+  })
+}
+
 // The default pdf-lib appearance providers ignore AcroForm /BS /S /U and
 // redraw an underline as a full box. Generate the text with no box, then put
 // the supplier's underline back into that widget's appearance stream.
 const _updateTextAppearancePreservingUnderline = (field, font, PDFLib, markFont = null) => {
+  _decodeDefaultAppearances(field, PDFLib)
   font = _nativeAppearanceFont(field, font, PDFLib, markFont)
   const provider = field instanceof PDFLib.PDFTextField
     ? PDFLib.defaultTextFieldAppearanceProvider
@@ -59298,7 +59370,9 @@ export const componentIdentities: Record<string, any> = {
       "minor": 26,
       "patch": 18
     },
-    "components": []
+    "components": [
+      "DefaultsKit"
+    ]
   },
   'FindCodeSelect': {
     "name": "FindCodeSelect",

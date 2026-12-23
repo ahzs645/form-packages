@@ -86,6 +86,16 @@ const resolveLiteralValue = (value, context) => {
   return value
 }
 
+const INITIALS_PATH = STAMP_USER_PATHS.userInitials
+const usesInitials = (target) =>
+  target.sourcePath === INITIALS_PATH || (!target.sourcePath && typeof target.value === "string" && target.value.includes("userInitials"))
+
+// Kits load in no guaranteed order, so read the bare identifier only when called.
+const readStaffInitials = (userProfile) =>
+  typeof DefaultsKit !== "undefined" && DefaultsKit?.staffInitials
+    ? DefaultsKit.staffInitials(userProfile)
+    : { initials: userProfile?.identity?.initials || "", source: "profile" }
+
 const normalizeStampValue = (value) => {
   if (value == null) return ""
   if (typeof value === "object") {
@@ -116,12 +126,21 @@ function FieldStampButton({
   const stampRecord = fieldData?.[effectiveStampFieldId]
   const isSigned = !!(stampRecord && typeof stampRecord === "object" && stampRecord.signed)
   const normalizedTargets = useMemo(() => normalizeStampTargets(targets), [targets])
-  const isDisabled = readOnly || disabled || (isSigned && !allowResign)
+  const staff = readStaffInitials(sd?.userProfile)
+  const needsInitials = normalizedTargets.some(usesInitials)
+  const initialsWarning = !needsInitials || readOnly || isSigned || staff.source === "profile"
+    ? ""
+    : staff.source === "name"
+      ? `Your MOIS profile has no initials. This will use ${staff.initials}, from your name.`
+      : "Your MOIS profile has no initials or name. Ask for them to be added, then stamp this."
+  const isDisabled = readOnly || disabled || (isSigned && !allowResign) || (needsInitials && !staff.source)
 
   const buildContext = (draftData) => ({
     sd,
     sourceData: sd,
-    userProfile: sd?.userProfile,
+    userProfile: sd?.userProfile
+      ? { ...sd.userProfile, identity: { ...sd.userProfile.identity, initials: staff.initials } }
+      : undefined,
     webform: sd?.webform,
     patient: sd?.patient,
     formParams: sd?.formParams,
@@ -202,6 +221,11 @@ function FieldStampButton({
         {showStatus && isSigned && statusText ? (
           <Text variant="small" styles={{ root: { color: "#605e5c" } }}>
             {statusText}
+          </Text>
+        ) : null}
+        {initialsWarning ? (
+          <Text variant="small" styles={{ root: { color: "#8a6100" } }}>
+            {initialsWarning}
           </Text>
         ) : null}
       </Stack>

@@ -1609,10 +1609,23 @@ const _nativeAppearanceFont = (field, font, PDFLib, markFont) => {
   return markFont
 }
 
+// Some writers escape the slash in /DA ("\057Helv 9 Tf"). That is valid, but
+// pdf-lib matches the raw text, misses the declared size and fills the box with
+// oversized letters. Store the decoded text so the author's size is used.
+const _decodeDefaultAppearances = (field, PDFLib) => {
+  const name = PDFLib.PDFName.of("DA")
+  const targets = [field.acroField, ...field.acroField.getWidgets()]
+  targets.forEach(({ dict }) => {
+    const value = dict.get(name)
+    if (value instanceof PDFLib.PDFString && value.asString().includes("\\")) dict.set(name, PDFLib.PDFString.of(value.decodeText()))
+  })
+}
+
 // The default pdf-lib appearance providers ignore AcroForm /BS /S /U and
 // redraw an underline as a full box. Generate the text with no box, then put
 // the supplier's underline back into that widget's appearance stream.
 const _updateTextAppearancePreservingUnderline = (field, font, PDFLib, markFont = null) => {
+  _decodeDefaultAppearances(field, PDFLib)
   font = _nativeAppearanceFont(field, font, PDFLib, markFont)
   const provider = field instanceof PDFLib.PDFTextField
     ? PDFLib.defaultTextFieldAppearanceProvider
