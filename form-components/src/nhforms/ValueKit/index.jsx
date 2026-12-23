@@ -227,8 +227,34 @@ const ValueKit = (() => {
   function readDate(value) {
     return readDateTime(value)?.date ?? null;
   }
+  var DATE_DISPLAY_FORMATS = {
+    "dd/MM/yyyy": { placeholder: "DD/MM/YYYY", pattern: /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/, order: [3, 2, 1] },
+    "MM-dd-yyyy": { placeholder: "MM-DD-YYYY", pattern: /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/, order: [3, 1, 2] },
+    "yyyy-MM-dd": { placeholder: "YYYY-MM-DD", pattern: /^(\d{4})[./-](\d{1,2})[./-](\d{1,2})$/, order: [1, 2, 3] }
+  };
+  function dateFormatControlProps(format) {
+    const display = typeof format === "string" ? DATE_DISPLAY_FORMATS[format] : void 0;
+    if (!display) return {};
+    return {
+      placeholder: display.placeholder,
+      datePickerProps: {
+        formatDate: (date) => {
+          if (!date || !Number.isFinite(date.getTime())) return "";
+          return format.replace("yyyy", String(date.getFullYear()).padStart(4, "0")).replace("MM", String(date.getMonth() + 1).padStart(2, "0")).replace("dd", String(date.getDate()).padStart(2, "0"));
+        },
+        parseDateFromString: (text) => {
+          const match = display.pattern.exec(String(text ?? "").trim());
+          if (!match) return readDate(text);
+          const [year, month, day] = display.order.map((index) => Number(match[index]));
+          const date = new Date(year, month - 1, day);
+          return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day ? date : null;
+        }
+      }
+    };
+  }
 
   return {
+    dateFormatControlProps,
     normalizeOption,
     readBoolean,
     readBooleanNeutralMode,

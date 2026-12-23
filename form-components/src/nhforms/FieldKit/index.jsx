@@ -773,6 +773,7 @@ const FieldKit = (() => {
         const DateControl = choice.control === "MonthYearDate" ? MonthYearDate : DateSelect
         return (
           <DateControl
+            {...(choice.control === "MonthYearDate" ? {} : ValueKit.dateFormatControlProps(descriptor.dateConfig?.dateFormat))}
             {...common}
             {...bound}
             {...placeholderProp}
@@ -791,6 +792,7 @@ const FieldKit = (() => {
         )
       case "DateTimeSelect": {
         const dateTimeProps = {
+          ...ValueKit.dateFormatControlProps(descriptor.dateConfig?.dateFormat),
           ...common,
           ...placeholderProp,
           ...(descriptor.dateConfig?.dateFormat ? { dateFormat: descriptor.dateConfig.dateFormat } : {}),

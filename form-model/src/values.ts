@@ -360,3 +360,43 @@ export function readDateTime(value: unknown): DateTimeValue | null {
 export function readDate(value: unknown): Date | null {
   return readDateTime(value)?.date ?? null;
 }
+
+const DATE_DISPLAY_FORMATS: Record<string, { placeholder: string; pattern: RegExp; order: [number, number, number] }> = {
+  "dd/MM/yyyy": { placeholder: "DD/MM/YYYY", pattern: /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/, order: [3, 2, 1] },
+  "MM-dd-yyyy": { placeholder: "MM-DD-YYYY", pattern: /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/, order: [3, 1, 2] },
+  "yyyy-MM-dd": { placeholder: "YYYY-MM-DD", pattern: /^(\d{4})[./-](\d{1,2})[./-](\d{1,2})$/, order: [1, 2, 3] },
+};
+
+/**
+ * Props that make a MOIS date control show and accept `format`. The MOIS
+ * DateSelect and DateTimeSelect have no `dateFormat` prop: without these they
+ * show yyyy.MM.dd and refuse a date typed as dd/MM/yyyy. They do hand
+ * `datePickerProps` to the Fluent date box. The saved answer is not affected.
+ * MOIS's own format (yyyy.MM.dd, or none) needs no props.
+ */
+export function dateFormatControlProps(format: unknown): {
+  placeholder?: string;
+  datePickerProps?: { formatDate: (date?: Date | null) => string; parseDateFromString: (text: string) => Date | null };
+} {
+  const display = typeof format === "string" ? DATE_DISPLAY_FORMATS[format] : undefined;
+  if (!display) return {};
+  return {
+    placeholder: display.placeholder,
+    datePickerProps: {
+      formatDate: (date) => {
+        if (!date || !Number.isFinite(date.getTime())) return "";
+        return (format as string)
+          .replace("yyyy", String(date.getFullYear()).padStart(4, "0"))
+          .replace("MM", String(date.getMonth() + 1).padStart(2, "0"))
+          .replace("dd", String(date.getDate()).padStart(2, "0"));
+      },
+      parseDateFromString: (text) => {
+        const match = display.pattern.exec(String(text ?? "").trim());
+        if (!match) return readDate(text);
+        const [year, month, day] = display.order.map((index) => Number(match[index]));
+        const date = new Date(year, month - 1, day);
+        return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day ? date : null;
+      },
+    },
+  };
+}

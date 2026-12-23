@@ -600,8 +600,10 @@ const renderLayoutTableField = (sourceCell, readOnly, data, setFieldValue) => {
         </div>
       )
     }
-    case "date":
-      return <DateSelect {...sharedProps} {...labelProp} dateFormat={cell.dateConfig?.dateFormat} />
+    case "date": {
+      const formatProps = ValueKit.dateFormatControlProps(cell.dateConfig?.dateFormat)
+      return <DateSelect {...formatProps} {...sharedProps} placeholder={sharedProps.placeholder || formatProps.placeholder} {...labelProp} dateFormat={cell.dateConfig?.dateFormat} />
+    }
     case "time":
       return <TimeSelect {...sharedProps} {...labelProp} />
     case "booleanYesNo":
