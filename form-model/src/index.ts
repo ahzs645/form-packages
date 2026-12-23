@@ -3521,6 +3521,20 @@ export const MOIS_FORM_TYPE_OPTIONS: Array<{ value: MoisFormType; label: string 
 
 export const DEFAULT_MOIS_FORM_TYPE: MoisFormType = "ATTACHMENT";
 
+/** What every agent that can set the form type is told. */
+export const MOIS_FORM_TYPE_GUIDANCE =
+  "Keep ATTACHMENT, the default, for every ordinary form: MOIS keeps only those in the patient's Documents. Use another type only when the author asks for a calculator, flowsheet, activity or test form.";
+
+/**
+ * A saved or imported form type as one MOIS accepts. Missing, unknown and
+ * retired values (TEST, WEBCLIENT) become an Attachment, the only ordinary
+ * type MOIS keeps in the patient's Documents.
+ */
+export function normalizeMoisFormType(value: unknown): MoisFormType {
+  const type = typeof value === "string" ? value.trim().toUpperCase() : "";
+  return MOIS_FORM_TYPE_OPTIONS.find((option) => option.value === type)?.value ?? DEFAULT_MOIS_FORM_TYPE;
+}
+
 export interface MoisSemanticVersion {
   major: number;
   minor: number;

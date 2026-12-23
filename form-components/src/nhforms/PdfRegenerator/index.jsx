@@ -327,7 +327,9 @@ var DocumentFillRuntime = (() => {
     formatDateWithPattern: () => formatDateWithPattern,
     hasOwnChoiceMark: () => hasOwnChoiceMark,
     planTableOverflow: () => planTableOverflow,
-    signatureImageDataUrl: () => signatureImageDataUrl
+    resolveSplitChoiceBoxes: () => resolveSplitChoiceBoxes,
+    signatureImageDataUrl: () => signatureImageDataUrl,
+    splitChoiceWarning: () => splitChoiceWarning
   });
 
   // packages/form-model/src/values.ts
@@ -786,9 +788,9 @@ var DocumentFillRuntime = (() => {
     const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
     if (month < 1 || month > 12 || day < 1 || day > daysInMonth) return null;
     const monthName = MONTHS[month - 1];
-    return pattern.replace(/'([^']*)'|yyyy|yy|MMMM|MMM|MM|M|dd|d|HH|H|mm/g, (token, literal) => {
+    return pattern.replace(/'([^']*)'|yyyy|yy|MMMM|MMM|MM|M|dd|d|HH|H|mm/g, (token2, literal) => {
       if (literal !== void 0) return literal;
-      switch (token) {
+      switch (token2) {
         case "yyyy":
           return pad(year, 4);
         case "yy":
@@ -812,7 +814,7 @@ var DocumentFillRuntime = (() => {
         case "mm":
           return pad(minute);
         default:
-          return token;
+          return token2;
       }
     });
   }
@@ -834,8 +836,8 @@ var DocumentFillRuntime = (() => {
     const lookup = (value) => {
       const text = documentValueText(value);
       if (Object.prototype.hasOwnProperty.call(map, text)) return map[text];
-      const token = text.trim().toLowerCase();
-      const key = Object.keys(map).find((candidate) => candidate.trim().toLowerCase() === token);
+      const token2 = text.trim().toLowerCase();
+      const key = Object.keys(map).find((candidate) => candidate.trim().toLowerCase() === token2);
       return key === void 0 ? void 0 : map[key];
     };
     if (Array.isArray(raw)) {
@@ -1373,6 +1375,38 @@ var DocumentFillRuntime = (() => {
       if (!on || !PAINTS.test(on)) return false;
       return on !== streamText(states.lookup(pdfLib.PDFName.of("Off")), pdfLib);
     });
+  }
+
+  // lib/document-fill/choice-boxes.ts
+  var token = (value) => String(value ?? "").trim().toLowerCase();
+  var KEYS = ["code", "value", "display", "label", "text"];
+  function spellings(item, options) {
+    const raw = item && typeof item === "object" ? KEYS.map((key) => item[key]) : [item];
+    const own = new Set(raw.filter((entry) => entry !== void 0 && entry !== null).map(token).filter(Boolean));
+    if (own.has("true") || own.has("y")) own.add("yes");
+    if (own.has("false") || own.has("n")) own.add("no");
+    for (const option of options) {
+      if (own.has(token(option.value)) || option.label && own.has(token(option.label))) {
+        own.add(token(option.value));
+        if (option.label) own.add(token(option.label));
+      }
+    }
+    return own;
+  }
+  function resolveSplitChoiceBoxes(boxes, options, value) {
+    if (boxes.length < 2 || boxes.some((box) => box.onStates.length > 1)) return null;
+    const items = (Array.isArray(value) ? value : [value]).filter((item) => item !== void 0 && item !== null && item !== "");
+    const ticked = /* @__PURE__ */ new Set();
+    for (const item of items) {
+      const names = spellings(item, options);
+      const matches = boxes.filter((box) => names.has(token(box.onStates[0])));
+      if (matches.length !== 1) return "unknown";
+      ticked.add(matches[0].pdfName);
+    }
+    return new Map(boxes.map((box) => [box.pdfName, ticked.has(box.pdfName)]));
+  }
+  function splitChoiceWarning(label) {
+    return `"${label}" was left blank in the PDF: the form does not say which box is which answer. In the builder, combine its boxes into one choice question, then fill again.`;
   }
 
   // lib/document-fill/signed-input.ts
@@ -2838,6 +2872,7 @@ const PdfRegenerator = ({
   dateComponentMaps,
   documentDateFormats,
   choiceComponentMaps,
+  splitChoiceOptions,
   characterComponentMaps,
   textFlowMaps,
   geometryOverlayFields,
@@ -2930,12 +2965,36 @@ const PdfRegenerator = ({
         if (r.width < 0 || r.height < 0) widget.setRectangle({ x: Math.min(r.x, r.x + r.width), y: Math.min(r.y, r.y + r.height), width: Math.abs(r.width), height: Math.abs(r.height) })
       }))
       const textFlowValues = await _buildTextFlowValues({ doc, pdfFields, textFlowMaps, formData, map, includeSet, PDFLib })
+      // Questions with one box per answer and no map of which is which
+      // (lib/document-fill/choice-boxes.ts): tick the named box, or none.
+      const splitChoiceTicks = new Map()
+      Object.entries(splitChoiceOptions || {}).forEach(([questionId, options]) => {
+        const answer = formData[questionId]
+        if (answer === undefined || answer === null || (includeSet && !includeSet.has(questionId))) return
+        const boxes = pdfFields.filter((field) => field instanceof PDFLib.PDFCheckBox && map.get(field.getName()) === questionId && !choiceComponentIndex.has(field.getName()))
+        const ticks = DocumentFillRuntime.resolveSplitChoiceBoxes(boxes.map((field) => ({ pdfName: field.getName(), onStates: _getCheckboxOnStates(field) })), options, answer)
+        if (ticks === "unknown") {
+          warnings.push(DocumentFillRuntime.splitChoiceWarning(questionId))
+          boxes.forEach((field) => splitChoiceTicks.set(field.getName(), null))
+        } else if (ticks) ticks.forEach((ticked, name) => splitChoiceTicks.set(name, ticked))
+      })
       for (const field of pdfFields) {
         const pdfFieldName = field.getName()
         const sourceFieldId = map.get(pdfFieldName) || pdfFieldName
 
         if (includeSet && !includeSet.has(sourceFieldId) && !includeSet.has(pdfFieldName)) {
           skippedFieldCount += 1
+          continue
+        }
+
+        if (splitChoiceTicks.has(pdfFieldName)) {
+          const ticked = splitChoiceTicks.get(pdfFieldName)
+          if (ticked === null) skippedFieldCount += 1
+          else {
+            if (ticked) field.check()
+            else field.uncheck()
+            filledFieldCount += 1
+          }
           continue
         }
 
@@ -3078,7 +3137,7 @@ const PdfRegenerator = ({
     } finally {
       setIsBusy(false)
     }
-  }, [resolvedPdfSource, fd, fieldMap, tableSourceMaps, pdfPreparers, booleanFieldStates, fieldMaxLengths, dateComponentMaps, documentDateFormats, choiceComponentMaps, characterComponentMaps, textFlowMaps, geometryOverlayFields, pictureMarks, documentOutputFields, includeOnlyFieldIds, flatten, recalculate, organizationSigning, fileName, onComplete, pdfLibStrategy, pdfLibSource])
+  }, [resolvedPdfSource, fd, fieldMap, tableSourceMaps, pdfPreparers, booleanFieldStates, fieldMaxLengths, dateComponentMaps, documentDateFormats, choiceComponentMaps, splitChoiceOptions, characterComponentMaps, textFlowMaps, geometryOverlayFields, pictureMarks, documentOutputFields, includeOnlyFieldIds, flatten, recalculate, organizationSigning, fileName, onComplete, pdfLibStrategy, pdfLibSource])
 
   const diagnosticsText = useMemo(() => {
     if (!showDiagnostics) return null
