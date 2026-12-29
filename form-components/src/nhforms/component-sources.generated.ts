@@ -41003,6 +41003,8 @@ var DocumentFillRuntime = (() => {
     applyDocumentFillPreparers: () => applyDocumentFillPreparers,
     applyDocumentOutput: () => applyDocumentOutput,
     assertUnsignedPdfInput: () => assertUnsignedPdfInput,
+    boxedCharacters: () => boxedCharacters,
+    characterOverflowMessage: () => characterOverflowMessage,
     documentValueText: () => documentValueText,
     drawSignatureInField: () => drawSignatureInField,
     embedSignatureImage: () => embedSignatureImage,
@@ -42040,6 +42042,17 @@ var DocumentFillRuntime = (() => {
     return { pagesAdded: added.length, rowsPrinted, firstPageNumber };
   }
 
+  // lib/document-fill/character-boxes.ts
+  function boxedCharacters(text) {
+    return Array.from((text ?? "").replace(/\\s+/g, ""));
+  }
+  function characterOverflowMessage(label, text, boxes) {
+    const length = boxedCharacters(text).length;
+    if (length <= boxes) return null;
+    const name = label ? \`"\${label}"\` : "The answer";
+    return \`\${name} is \${length} characters long but prints in \${boxes} boxes, one character each. Correct the answer; it was not shortened to fit.\`;
+  }
+
   // lib/document-fill/choice-mark.ts
   var PAINTS = /(?:^|\\s)(?:S|s|f|F|f\\*|B|B\\*|b|b\\*|Tj|TJ|Do|sh|')(?=\\s|$)/;
   function streamText(value, pdfLib) {
@@ -42742,6 +42755,7 @@ const _buildCharacterComponentIndex = (characterComponentMaps) => {
         sourceFieldId: characterMap.sourceFieldId,
         position,
         count: characterMap.fieldIds.length,
+        label: characterMap.label,
         align: characterMap.align === "right" ? "right" : "left",
       })
     })
@@ -42749,13 +42763,17 @@ const _buildCharacterComponentIndex = (characterComponentMaps) => {
   return index
 }
 
+// An answer longer than its boxes stops the PDF, as flow text does: a PHN or an
+// hour count with a character missing reads as a different, valid looking value.
 const _resolveCharacterComponentValue = (formData, entry) => {
   const answer = formData?.[entry.sourceFieldId]
   if (answer === undefined || answer === null) return undefined
-  const characters = String(_toText(answer) || "").replace(/\\s+/g, "").split("")
-  const shown = entry.align === "right" ? characters.slice(-entry.count) : characters.slice(0, entry.count)
-  const offset = entry.align === "right" ? entry.count - shown.length : 0
-  return shown[entry.position - offset] || ""
+  const text = _toText(answer)
+  const overflow = DocumentFillRuntime.characterOverflowMessage(entry.label, text, entry.count)
+  if (overflow) throw new Error(overflow)
+  const characters = DocumentFillRuntime.boxedCharacters(text)
+  const offset = entry.align === "right" ? entry.count - characters.length : 0
+  return characters[entry.position - offset] || ""
 }
 
 const _buildChoiceComponentIndex = (choiceComponentMaps) => {
